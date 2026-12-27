@@ -4,7 +4,12 @@
 
 在《杀戮尖塔 2》救下瓦皮后，德蕾琪娜会举着四叶盾陪你走下去。战斗里她会挡伤、打盹，生命值归零时会趴在盾旁。到了火堆，她会坐到你身边。你也能揪她的呆毛，松手就会弹回去。
 
-[Steam 创意工坊](https://steamcommunity.com/sharedfiles/filedetails/?id=3863480819) · [下载安装包](https://github.com/link9178/wuppy-guard/releases/tag/v1.1.1)
+[Steam 创意工坊](https://steamcommunity.com/sharedfiles/filedetails/?id=3863480819) · [下载安装包](https://github.com/link9178/wuppy-guard/releases/tag/v1.1.2)
+
+## 1.1.2 更新
+
+- 战斗里轻点德蕾琪娜，她会用建筑师同款对话框说「站在妈妈身后!」。破晓残昼是蓝字，晴夜闲游是棕字。想拉呆毛，还是按住头顶向上拖。
+- 新版形象的两套遗物头像换成了无盾糖霜饼干。遗物栏和详情页会随所选装扮切换。饼干美术使用了 AI 辅助。
 
 ## 1.1.1 更新
 
@@ -18,9 +23,13 @@
 
 Steam 玩家可以订阅创意工坊条目，同时订阅 [RitsuLib](https://steamcommunity.com/sharedfiles/filedetails/?id=3747602295)。手动安装时，将安装包里的 `WuppyGuard` 文件夹放进游戏目录的 `mods`，再启用 RitsuLib 0.6.27 或更新版本。本地安装与工坊订阅选一种即可。细节见[使用说明](使用说明.txt)。
 
-1.1.1 已在 Windows 版 0.115.0 单人实测，覆盖新旧形象和两套装扮。
+1.1.2 已在 Windows 版 0.115.0 单人实测，覆盖两套装扮的点击台词、遗物栏和详情页。
 
 ## 实机演示
+
+| 破晓残昼 · 蓝字 | 晴夜闲游 · 棕字 |
+| --- | --- |
+| ![破晓残昼点击彩蛋](preview/06-quote-sun.png) | ![晴夜闲游点击彩蛋](preview/07-quote-moon.png) |
 
 | 破晓残昼 · 举盾 | 晴夜闲游 · 火堆 |
 | --- | --- |
