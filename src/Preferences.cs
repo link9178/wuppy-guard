@@ -17,6 +17,8 @@ internal static class Preferences {
     public static int Threshold { get;private set; }=20;
     public static int NextSkin()=>Read("wuppy-guard.txt")=="moon"?1:0;
     public static void SaveSkin(int skin)=>Write("wuppy-guard.txt",skin==1?"moon":"sun");
+    public static int NextAppearance()=>Read("wuppy-appearance.txt")=="legacy"?1:0;
+    public static void SaveAppearance(int appearance)=>Write("wuppy-appearance.txt",appearance==1?"legacy":"painted");
     public static void Load(){
         if(int.TryParse(Read("wuppy-low.txt"),out int value))Threshold=Math.Clamp(value,1,100);
     }

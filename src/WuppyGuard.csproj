@@ -3,7 +3,9 @@
     <TargetFramework>net9.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <Version>1.0.0</Version>
+    <GameData Condition="'$(GameData)' == ''">D:\SteamLibrary\steamapps\common\Slay the Spire 2\data_sts2_windows_x86_64</GameData>
+    <RitsuLibDir Condition="'$(RitsuLibDir)' == ''">$(MSBuildThisFileDirectory)../依赖/RitsuLib</RitsuLibDir>
+    <Version>1.1.1</Version>
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="STS2-RitsuLib.Settings" HintPath="$(RitsuLibDir)/shared/STS2-RitsuLib.Settings.dll" Private="false" />
@@ -11,6 +13,7 @@
     <Reference Include="GodotSharp" HintPath="$(GameData)\GodotSharp.dll" Private="false" />
     <Reference Include="sts2" HintPath="$(GameData)\sts2.dll" Private="false" />
     <Reference Include="0Harmony" HintPath="$(GameData)\0Harmony.dll" Private="false" />
+    <EmbeddedResource Include="ArtAssets/c-*.png" />
   </ItemGroup>
 </Project>
 

@@ -91,6 +91,10 @@ internal sealed partial class Art {
         Part("eye",24,21,Eye+"""<ellipse cx="-5" cy="7" rx="1.55" ry="1.2" fill="#ffdaa5" stroke="none"/>""");
         Part("lid",24,21,"""<path d="M-14 1Q0 10 13 0M-12 2L-17 0" fill="none" stroke-width="4"/>""");
         Part("sprout",46,32,Tuft);
+        Part("paintedBlush",39,19,"""
+            <ellipse cx="-5" cy="0" rx="27" ry="12" fill="#ea8780" stroke="none" opacity=".54"/>
+            <path d="M-20 4l4 -6m4 7l5 -6m5 7l4 -6" fill="none" stroke="#ad575f" stroke-width="2.5"/>
+            """);
         Part("shyEye",24,21,"""
             <path d="M-16 -5Q-7 -8 3 -1Q11 0 14 -5M-11 -6l-5 -4M-5 -5l-3 -7" fill="none" stroke="#422b3c" stroke-width="3.2"/>
             """);

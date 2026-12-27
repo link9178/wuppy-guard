@@ -9,6 +9,7 @@ public static class Entry {
         
         var h = new Harmony("local.wuppyguard.visual");
         Visuals.Install(h);
-    }
 }
+}
+
 
