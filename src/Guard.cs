@@ -4,6 +4,8 @@ using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Nodes.Combat;
 using MegaCrit.Sts2.Core.Nodes.Rooms;
 using MegaCrit.Sts2.Core.Nodes.RestSite;
+using MegaCrit.Sts2.Core.Nodes.Vfx;
+using MegaCrit.Sts2.Core.Nodes.Vfx.Utilities;
 using Badge = MegaCrit.Sts2.Core.Models.Relics.Wuppy;
 using static System.MathF;
 
@@ -24,9 +26,62 @@ internal sealed class Guard {
     Vector2 placement;
     NCreature? companion,leader;
     float frontFraction,baseX,growth;
+    Vector2? quotePress;
+    NSpeechBubbleVfx? quote;
     public bool Matches(NCreatureVisuals target)=>view==target;
-    public bool Input(InputEvent evt)=>Alive&&root.IsVisibleInTree()&&art.Input(evt);
-    public void CancelCowlick()=>art.CancelCowlick();
+    public bool Input(InputEvent evt){
+        if(!Alive || !root.IsVisibleInTree() || HasOverlay)return false;
+        if(art.Input(evt))return true;
+        if(evt is not InputEventMouseButton {ButtonIndex:MouseButton.Left} mouse)return false;
+        if(mouse.Pressed){
+            if(!CanSpeak || !HitsCompanion(mouse.Position))return false;
+            quotePress=mouse.Position;
+            return true;
+        }
+        if(quotePress is not {} start)return false;
+        quotePress=null;
+        if(CanSpeak && start.DistanceSquaredTo(mouse.Position)<=144 && HitsCompanion(mouse.Position))Speak();
+        return true;
+    }
+    public void CancelCowlick(){
+        art.CancelCowlick();
+        quotePress=null;
+    }
+    static bool HasOverlay=>MegaCrit.Sts2.Core.Nodes.Screens.Map.NMapScreen.Instance?.Visible==true ||
+        MegaCrit.Sts2.Core.Nodes.Screens.Overlays.NOverlayStack.Instance?.ScreenCount>0 ||
+        MegaCrit.Sts2.Core.Nodes.Screens.Capstones.NCapstoneContainer.Instance?.InUse==true;
+
+    bool CanSpeak=>!Camp && Hp>0 && CombatManager.Instance.IsInProgress &&
+        NTargetManager.Instance?.IsInSelection!=true && NPlayerHand.Instance?.InCardPlay!=true &&
+        NPlayerHand.Instance?.IsInCardSelection!=true;
+
+    bool HitsCompanion(Vector2 screenPoint){
+        var point=root.GetGlobalTransformWithCanvas().AffineInverse()*screenPoint;
+        return Visuals.Legacy
+            ?InOval(point,new(-20,-145),new(58,65)) || InOval(point,new(40,-81),new(92,75))
+            :InOval(point,new(-14,-177),new(66,54)) || InOval(point,new(47,-92),new(106,91));
+    }
+    static bool InOval(Vector2 point,Vector2 center,Vector2 radius)=>((point-center)/radius).LengthSquared()<=1;
+
+    void Speak(){
+        if(GodotObject.IsInstanceValid(quote) || NCombatRoom.Instance?.CombatVfxContainer is not {} container)return;
+        string color=Visuals.Skin==0?"#8DCBFF":"#D8A075";
+        // Leave the creature's hover tooltip below the dialogue text.
+        var origin=root.ToGlobal(new Vector2(22,Visuals.Legacy?-304:-326));
+        quote=NSpeechBubbleVfx.Create($"[color={color}]站在妈妈身后![/color]",DialogueSide.Left,origin,2.7,VfxColor.DarkGray);
+        if(quote==null)return;
+        quote.Name="WuppyGuardQuote";
+        quote.MouseFilter=Control.MouseFilterEnum.Ignore;
+        container.AddChild(quote);
+    }
+    void CloseQuote(){
+        quotePress=null;
+        if(GodotObject.IsInstanceValid(quote)){
+            quote!.Hide();
+            quote.QueueFree();
+        }
+        quote=null;
+    }
     public void SetFront(NCreature node,NCreature owner,float progress,float x){
         companion=node;leader=owner;frontFraction=progress;baseX=x;
         FollowOsty(0);
@@ -70,6 +125,7 @@ internal sealed class Guard {
         }catch{Restore();throw;}
     }
     public void Restore(){
+        CloseQuote();
         if(view!=null && GodotObject.IsInstanceValid(view))view.Body.Visible=true;
         if(GodotObject.IsInstanceValid(root))root.QueueFree();
     }
@@ -122,14 +178,13 @@ internal sealed class Guard {
             && manager.IsPartOfPlayerTurn(p) && !manager.IsPlayerReadyToEndTurn(p);
     }
     public void Tick(){
-        root.Visible=!(MegaCrit.Sts2.Core.Nodes.Screens.Map.NMapScreen.Instance?.Visible==true ||
-            MegaCrit.Sts2.Core.Nodes.Screens.Overlays.NOverlayStack.Instance?.ScreenCount>0 ||
-            MegaCrit.Sts2.Core.Nodes.Screens.Capstones.NCapstoneContainer.Instance?.InUse==true);
+        root.Visible=!HasOverlay;
         float dt=Math.Min(.12f,(float)root.GetProcessDeltaTime());
         FollowOsty(dt);
         time+=dt;hit+=dt;rise+=dt;fall+=dt;drowsy+=dt;
         int hp=Hp;
         bool dead=hp<=0,low=!Camp && hp>0 && 100L*hp<(long)Preferences.Threshold*MaxHp;
+        if(dead || !root.IsVisibleInTree())CloseQuote();
         if(hp<previous&&!Camp){blockAtHit=block;hit=0;}
         if(dead && previous>0){downAtChange=down;fall=0;rise=5;}
         if(previous<=0&&!dead){downAtChange=down;rise=0;fall=5;}
