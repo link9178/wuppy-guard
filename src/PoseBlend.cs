@@ -1,87 +1,75 @@
 using Godot;
+using System.Text.Json;
 
 namespace WuppyGuard;
 
 internal sealed class PoseBlend {
-    static readonly Vector2 CanvasOrigin=new(-260,-340), CanvasSize=new(615,460);
-    static Shader? shader;
-    readonly ShaderMaterial material=new();
-    readonly ColorRect body;
-
-    const string Code="""
+    // The offline animation and the preview share this pixel grid and ground origin.
+    static readonly Vector2 Cell=new(416,276), Origin=new(214,253);
+    const int Columns=9;
+    sealed record Clip(ImageTexture Texture,Vector3[] Hair);
+    static readonly Dictionary<string,Clip> clips=new();
+    static readonly Lazy<Dictionary<string,float[][]>> tracks=new(()=>{
+        using var stream=Resource("motion-hair.json");
+        return JsonSerializer.Deserialize<Dictionary<string,float[][]>>(stream)!;
+    });
+    static readonly Shader shader=new(){Code="""
         shader_type canvas_item;
-        uniform sampler2D ready_pose : source_color, filter_linear_mipmap, repeat_disable;
-        uniform sampler2D brace_pose : source_color, filter_linear_mipmap, repeat_disable;
-        uniform sampler2D stumble_pose : source_color, filter_linear_mipmap, repeat_disable;
-        uniform sampler2D kneel_pose : source_color, filter_linear_mipmap, repeat_disable;
-        uniform sampler2D down_pose : source_color, filter_linear_mipmap, repeat_disable;
-        uniform vec4 ready_box;
-        uniform vec4 brace_box;
-        uniform vec4 middle_box;
-        uniform vec4 down_box;
-        uniform vec4 weights;
-        uniform vec2 canvas_origin;
-        uniform vec2 canvas_size;
+        uniform sampler2D frames : source_color, filter_linear_mipmap, repeat_disable;
+        uniform vec2 cell;
+        uniform vec2 tile;
+        uniform vec2 tile_scale;
         uniform vec2 eye;
-        uniform vec3 scene_light;
         uniform float squint;
-        uniform bool rising;
-
-        vec4 layer(sampler2D sprite, vec4 rect, vec2 point, float weight, bool animated) {
-            if (weight <= 0.001) return vec4(0.0);
-            vec2 uv = (point - rect.xy) / rect.zw;
-            if (any(lessThan(uv, vec2(0.0))) || any(greaterThan(uv, vec2(1.0)))) return vec4(0.0);
-            if (animated) {
-                vec2 delta = (uv - eye) / vec2(0.078, 0.070);
-                float amount = (1.0 - smoothstep(0.42, 1.25, length(delta))) * squint;
-                uv.y += delta.y * 0.044 * amount;
-            }
-            vec4 rgba = texture(sprite, uv);
-            return vec4(rgba.rgb * rgba.a, rgba.a) * weight;
-        }
+        uniform vec4 scene_tint : source_color;
 
         void fragment() {
-            vec2 point = canvas_origin + UV * canvas_size;
-            vec4 merged = layer(ready_pose, ready_box, point, weights.x, true)
-                        + layer(brace_pose, brace_box, point, weights.y, false)
-                        + layer(down_pose, down_box, point, weights.w, false);
-            if (rising) merged += layer(kneel_pose, middle_box, point, weights.z, false);
-            else merged += layer(stumble_pose, middle_box, point, weights.z, false);
-            // Form one premultiplied mixture before drawing over the room. Overlapping art stays opaque.
-            COLOR = vec4(scene_light * merged.rgb / max(merged.a, 0.001), merged.a);
+            vec2 pixel=UV*cell;
+            vec2 delta=(pixel-eye)/vec2(15.0,12.0);
+            pixel.y+=delta.y*7.5*squint*(1.0-smoothstep(0.4,1.25,length(delta)));
+            vec2 local=clamp(pixel,vec2(0.5),cell-vec2(0.5))/cell;
+            COLOR=texture(frames,(tile+local)*tile_scale)*scene_tint;
         }
-        """;
+        """};
+    readonly Clip clip;
+    readonly ShaderMaterial material=new(){Shader=shader};
+    readonly ColorRect body;
 
-    public PoseBlend(Node2D root,PaintedArt art,PaintedArt.Pose neutral,Color light){
-        material.Shader=shader??=new Shader{Code=Code};
-        material.SetShaderParameter("ready_pose",neutral.Texture);
-        material.SetShaderParameter("brace_pose",art.Brace.Texture);
-        material.SetShaderParameter("down_pose",art.Down.Texture);
-        material.SetShaderParameter("stumble_pose",art.Stumble.Texture);
-        material.SetShaderParameter("kneel_pose",art.Kneel.Texture);
-        material.SetShaderParameter("eye",neutral.EyeUv);
-        material.SetShaderParameter("scene_light",new Vector3(light.R,light.G,light.B));
-        material.SetShaderParameter("canvas_origin",CanvasOrigin);
-        material.SetShaderParameter("canvas_size",CanvasSize);
-        body=new ColorRect{Name="PaintedBody",Position=CanvasOrigin,Size=CanvasSize,
-            MouseFilter=Control.MouseFilterEnum.Ignore,Material=material};
+    static Stream Resource(string file)=>typeof(PoseBlend).Assembly
+        .GetManifestResourceStream("WuppyGuard.ArtAssets."+file)??throw new FileNotFoundException(file);
+
+    static Clip ReadClip(string key){
+        if(clips.TryGetValue(key,out var cached))return cached;
+        using var stream=Resource(key+".webp");
+        using var bytes=new MemoryStream();
+        stream.CopyTo(bytes);
+        using var image=new Image();
+        if(image.LoadWebpFromBuffer(bytes.ToArray())!=Error.Ok)throw new InvalidDataException(key);
+        image.FixAlphaEdges();
+        image.GenerateMipmaps();
+        var hair=tracks.Value[key].Select(p=>new Vector3(p[0],p[1],p[2])).ToArray();
+        return clips[key]=new(ImageTexture.CreateFromImage(image),hair);
+    }
+
+    public PoseBlend(Node2D root,int skin,bool camp,Vector2 eye,Color tint){
+        clip=ReadClip($"c-{(skin==0?"sun":"moon")}-motion-{(camp?"camp":"fall")}");
+        material.SetShaderParameter("frames",clip.Texture);
+        material.SetShaderParameter("tile_scale",Cell/clip.Texture.GetSize());
+        material.SetShaderParameter("cell",Cell);
+        material.SetShaderParameter("eye",Origin+eye);
+        material.SetShaderParameter("scene_tint",tint);
+        body=new ColorRect{Name="PaintedBody",Size=Cell,Position=-Origin,Material=material,
+            MouseFilter=Control.MouseFilterEnum.Ignore};
         root.AddChild(body);
     }
+    static Vector2 Tile(int index)=>new(index%Columns,index/Columns);
 
-    public void Draw(Vector2 head,Vector4 weights,float squint,bool rising,
-        PaintedArt.Pose neutral,PaintedArt.Pose brace,PaintedArt.Pose middle,PaintedArt.Pose down){
-        material.SetShaderParameter("ready_box",AtHead(neutral,head));
-        material.SetShaderParameter("brace_box",AtHead(brace,head));
-        material.SetShaderParameter("middle_box",AtHead(middle,head));
-        material.SetShaderParameter("down_box",AtHead(down,head));
-        material.SetShaderParameter("squint",squint);
-        material.SetShaderParameter("rising",rising);
-        material.SetShaderParameter("weights",weights);
+    public Vector3 Draw(float progress,Vector2 offset){
+        // Sample a complete exposure. Mixing two moving hands produces double contours.
+        int index=Mathf.RoundToInt(Math.Clamp(progress,0,1)*(clip.Hair.Length-1));
+        body.Position=offset-Origin;
+        material.SetShaderParameter("tile",Tile(index));
+        return clip.Hair[index]+new Vector3(offset.X,offset.Y,0);
     }
-
-    static Vector4 AtHead(PaintedArt.Pose pose,Vector2 head){
-        Vector2 pos=pose.Position+head-pose.Head;
-        var size=pose.Texture.GetSize()*pose.Scale;
-        return new(pos.X,pos.Y,size.X,size.Y);
-    }
+    public void SetSquint(float squint)=>material.SetShaderParameter("squint",squint);
 }

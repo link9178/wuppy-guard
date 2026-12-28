@@ -59,7 +59,7 @@ internal sealed class LegacyRig : CompanionRig {
     static void Pose(Sprite2D s,float x,float y,float rot=0,float sx=1,float sy=1){
         s.Position=new(x,y);s.Rotation=rot;s.Scale=new Vector2(sx,sy)*.5f;
     }
-    public void Draw(float dt,float time,float hit,float rise,float drowsy,float down,
+    public void Draw(float dt,float time,float hit,float fall,float rise,float drowsy,float down,
         float block,float nod,float slump,bool dead,bool visible,bool rightSeat){
         float blink=Ease((.094f-Abs((time+1)%3.6f-.1f))/.057f);
         float bob=Sin(time*3.25f);

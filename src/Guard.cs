@@ -105,7 +105,8 @@ internal sealed class Guard {
     public async Task AnimateRestore(){
         relic!.Flash();
         var tree=root.GetTree();
-        await tree.ToSignal(tree.CreateTimer(previous==0 || rise<1.4f ? 1.55 : .35),SceneTreeTimer.SignalName.Timeout);
+        double duration=previous<=0?RiseDuration+.16f:rise<RiseDuration?RiseDuration-rise+.16f:.35f;
+        await tree.ToSignal(tree.CreateTimer(duration),SceneTreeTimer.SignalName.Timeout);
     }
     public static Guard AtFire(NRestSiteCharacter host,Badge relic)=>new(null,null,relic,host);
     public Guard(NCreatureVisuals? v,Creature? pet,Badge? relic,NRestSiteCharacter? seat=null) {
@@ -132,6 +133,9 @@ internal sealed class Guard {
     static float Ease(float t){t=Math.Clamp(t,0,1);return t*t*(3-2*t);}
     static float Mix(float a,float b,float t)=>a+(b-a)*t;
     static float Approach(float value,float target,float speed,float dt)=>Mix(value,target,1-Exp(-speed*dt));
+    static float Phase(float time,float start,float end)=>Ease((time-start)/(end-start));
+    float FallDuration=>Visuals.Legacy?.84f:PaintedRig.FallDuration;
+    float RiseDuration=>Visuals.Legacy?1.35f:Camp?PaintedRig.CampRecoveryDuration:PaintedRig.RecoveryDuration;
     void Locate(){
         if(Camp){
             // Keep the companion independent of a skin's origin, scale and mirrored skeleton.
@@ -186,7 +190,11 @@ internal sealed class Guard {
         bool dead=hp<=0,low=!Camp && hp>0 && 100L*hp<(long)Preferences.Threshold*MaxHp;
         if(dead || !root.IsVisibleInTree())CloseQuote();
         if(hp<previous&&!Camp){blockAtHit=block;hit=0;}
-        if(dead && previous>0){downAtChange=down;fall=0;rise=5;}
+        if(dead && previous>0){
+            downAtChange=Visuals.Legacy||Camp?down:Math.Max(down,PaintedRig.BraceFrame*block);
+            fall=0;
+            rise=5;
+        }
         if(previous<=0&&!dead){downAtChange=down;rise=0;fall=5;}
         previous=hp;
         if(!dead && !low && hit>.5f && WaitingForPlayer()){
@@ -195,11 +203,14 @@ internal sealed class Guard {
         }else{waiting=0;drowsy=9;}
         float nodTarget=Ease(drowsy/.64f)*(1-Ease((drowsy-1.98f)/.43f));
         nod=Approach(nod,nodTarget,19,dt);
-        block=hit<.11f?Mix(blockAtHit,1,Ease(hit/.11f)):1-Ease((hit-.20f)/.37f);
-        down=dead?Mix(downAtChange,1,Ease((fall-.06f)/.78f)):Mix(downAtChange,0,Ease((rise-.14f)/1.04f));
+        block=hit<.11f?Mix(blockAtHit,1,Phase(hit,0,.11f)):1-Phase(hit,.20f,.57f);
+        // Easing and contact holds are authored on the rig timeline.
+        float fallAmount=Visuals.Legacy?Phase(fall,.06f,.84f):Math.Clamp(fall/FallDuration,0,1);
+        float riseAmount=Visuals.Legacy?Phase(rise,.14f,1.18f):Math.Clamp(rise/RiseDuration,0,1);
+        down=dead?Mix(downAtChange,1,fallAmount):Mix(downAtChange,0,riseAmount);
         slump=Approach(slump,low?1:0,14,dt);
         Locate();
-        string s=dead?(fall<.84f?"fall":"down"):rise<1.35f?"rise":Camp?"sit":hit<.55f?"hit":low?"low":drowsy<2.45f?"idle":"guard";
+        string s=dead?(fall<FallDuration?"fall":"down"):rise<RiseDuration?"rise":Camp?"sit":hit<.55f?"hit":low?"low":drowsy<2.45f?"idle":"guard";
 #if DEBUG
         if(s!=state)GD.Print("[GUARD] ",s," hp=",hp," max=",MaxHp," camp=",Camp," scale=",root.GlobalScale," pos=",root.GlobalPosition," t=",time);
 #endif
@@ -207,7 +218,7 @@ internal sealed class Guard {
             root.SetMeta("pose",s);
             state=s;
         }
-        art.Draw(dt,time,hit,rise,drowsy,down,block,nod,slump,dead,root.IsVisibleInTree(),rightSeat);
+        art.Draw(dt,time,hit,fall,rise,drowsy,down,block,nod,slump,dead,root.IsVisibleInTree(),rightSeat);
     }
 }
 
