@@ -33,7 +33,7 @@ internal sealed class PaintedRig : CompanionRig {
             drops[i]=Effect(root,effects,"drop","Sweat"+i);
             dreams[i]=Effect(root,effects,"zzz","Sleep"+i);
         }
-        cowlick.Attach(hair,blush,hearts,new Vector2(tuft.Width*.52f,Max(9,tuft.Height*.55f)),tuft.Height*.53f,tuft.Height);
+        cowlick.Attach(hair,blush,hearts,new Vector2(tuft.Width*.52f,Max(9,tuft.Height*.55f)),tuft.Height*.53f);
         for(int i=0;i<sparks.Length;i++)sparks[i]=Effect(root,effects,"star","Spark"+i);
     }
 
@@ -84,10 +84,10 @@ internal sealed class PaintedRig : CompanionRig {
         hair.Position=new(tuft.X,tuft.Y);
         hair.Modulate=tint;
         float lag=.055f*Pulse(fall,.10f,.32f,.54f)-.055f*Pulse(rise,.23f,.49f,.78f);
-        float shy=cowlick.Pose(dt,visible&&!dead&&!recovering&&braceWeight<.35f,tuft.Z+lag);
+        cowlick.Pose(dt,visible&&!dead&&!recovering&&braceWeight<.35f,tuft.Z+lag);
         blush.Position=neutral.Cheek+offset;
         float blink=Smooth((.080f-Abs((time+.6f)%4.1f-.15f))/.062f);
-        body.SetSquint(Max(shy*.82f,Max(nod,blink))*(1-Smooth(progress/.12f)));
+        body.SetSquint((cowlick.Blushing?0:Max(nod,blink))*(1-Smooth(progress/.12f)));
 
         EffectAt(shadow,new Vector2(poseOffset+(camp?-43:3)+21*groundProgress,groundProgress*8-2),
             .48f+.18f*groundProgress+.025f*groundContact,0,camp?.65f:.86f);
@@ -111,3 +111,4 @@ internal sealed class PaintedRig : CompanionRig {
         }
     }
 }
+

@@ -31,7 +31,7 @@ internal sealed class Guard {
     public bool Matches(NCreatureVisuals target)=>view==target;
     public bool Input(InputEvent evt){
         if(!Alive || !root.IsVisibleInTree() || HasOverlay)return false;
-        if(art.Input(evt))return true;
+        if(art.Input(evt)){quotePress=null;return true;}
         if(evt is not InputEventMouseButton {ButtonIndex:MouseButton.Left} mouse)return false;
         if(mouse.Pressed){
             if(!CanSpeak || !HitsCompanion(mouse.Position))return false;
@@ -51,27 +51,37 @@ internal sealed class Guard {
         MegaCrit.Sts2.Core.Nodes.Screens.Overlays.NOverlayStack.Instance?.ScreenCount>0 ||
         MegaCrit.Sts2.Core.Nodes.Screens.Capstones.NCapstoneContainer.Instance?.InUse==true;
 
-    bool CanSpeak=>!Camp && Hp>0 && CombatManager.Instance.IsInProgress &&
+    bool CanSpeak=>Camp || (CombatManager.Instance.IsInProgress &&
         NTargetManager.Instance?.IsInSelection!=true && NPlayerHand.Instance?.InCardPlay!=true &&
-        NPlayerHand.Instance?.IsInCardSelection!=true;
+        NPlayerHand.Instance?.IsInCardSelection!=true);
 
     bool HitsCompanion(Vector2 screenPoint){
-        var point=root.GetGlobalTransformWithCanvas().AffineInverse()*screenPoint;
-        return Visuals.Legacy
-            ?InOval(point,new(-20,-145),new(58,65)) || InOval(point,new(40,-81),new(92,75))
-            :InOval(point,new(-14,-177),new(66,54)) || InOval(point,new(47,-92),new(106,91));
+        var p=root.GetGlobalTransformWithCanvas().AffineInverse()*screenPoint;
+        if(rightSeat)p.X+=26;
+        if(down>.55f){
+            return Camp
+                ?InOval(p,new(-85,-51),new(66,53)) || InOval(p,new(0,-26),new(84,30))
+                :InOval(p,new(25,-50),new(65,53)) || InOval(p,new(-60,-27),new(92,31));
+        }
+        return Camp
+            ?InOval(p,new(-18,-149),new(62,58)) || InOval(p,new(-12,-69),new(72,66))
+            :InOval(p,new(-14,-177),new(66,54)) || InOval(p,new(47,-92),new(106,91));
     }
     static bool InOval(Vector2 point,Vector2 center,Vector2 radius)=>((point-center)/radius).LengthSquared()<=1;
+    static readonly string[] CampLines=["嗯？","怎么了？","好好休息吧！"];
 
     void Speak(){
-        if(GodotObject.IsInstanceValid(quote) || NCombatRoom.Instance?.CombatVfxContainer is not {} container)return;
+        if(GodotObject.IsInstanceValid(quote))return;
+        Node? container=Camp?NRestSiteRoom.Instance:NCombatRoom.Instance?.CombatVfxContainer;
+        if(container==null)return;
+        string line=Hp<=0?"zzz......":Camp?CampLines[Random.Shared.Next(CampLines.Length)]:"站在妈妈身后!";
         string color=Visuals.Skin==0?"#8DCBFF":"#D8A075";
-        // Leave the creature's hover tooltip below the dialogue text.
-        var origin=root.ToGlobal(new Vector2(22,Visuals.Legacy?-304:-326));
-        quote=NSpeechBubbleVfx.Create($"[color={color}]站在妈妈身后![/color]",DialogueSide.Left,origin,2.7,VfxColor.DarkGray);
+        var origin=root.ToGlobal(new Vector2(Camp?(Hp<=0?-42:20):22,Hp<=0?-166:Camp?-244:-326));
+        quote=NSpeechBubbleVfx.Create($"[color={color}]{line}[/color]",rightSeat?DialogueSide.Right:DialogueSide.Left,origin,2.7,VfxColor.DarkGray);
         if(quote==null)return;
         quote.Name="WuppyGuardQuote";
         quote.MouseFilter=Control.MouseFilterEnum.Ignore;
+        if(Camp)quote.ZIndex=8;
         container.AddChild(quote);
     }
     void CloseQuote(){
@@ -113,8 +123,8 @@ internal sealed class Guard {
         view=v;this.pet=pet;this.relic=relic;this.seat=seat;previous=Hp;
         down=downAtChange=previous<=0?1:0;
         try {
-            var vectorArt=Art.Get(Visuals.Skin);
-            art=Visuals.Legacy?new LegacyRig(root,vectorArt,Camp):new PaintedRig(root,PaintedArt.Get(Visuals.Skin),vectorArt,Camp);
+
+            art=new PaintedRig(root,PaintedArt.Get(Visuals.Skin),Art.Effects,Camp);
             if(Camp){
                 root.ZIndex=2;
                 seat!.AddChild(root);
@@ -134,8 +144,8 @@ internal sealed class Guard {
     static float Mix(float a,float b,float t)=>a+(b-a)*t;
     static float Approach(float value,float target,float speed,float dt)=>Mix(value,target,1-Exp(-speed*dt));
     static float Phase(float time,float start,float end)=>Ease((time-start)/(end-start));
-    float FallDuration=>Visuals.Legacy?.84f:PaintedRig.FallDuration;
-    float RiseDuration=>Visuals.Legacy?1.35f:Camp?PaintedRig.CampRecoveryDuration:PaintedRig.RecoveryDuration;
+    float FallDuration=>PaintedRig.FallDuration;
+    float RiseDuration=>Camp?PaintedRig.CampRecoveryDuration:PaintedRig.RecoveryDuration;
     void Locate(){
         if(Camp){
             // Keep the companion independent of a skin's origin, scale and mirrored skeleton.
@@ -155,7 +165,7 @@ internal sealed class Guard {
             if(host.Player.RunState.Players.Count>1)offset*=.78f;
             placement=p+offset;
             float sz=host.Player.RunState.Players.Count>1?.48f:.68f;
-            root.GlobalTransform=new Transform2D(new Vector2(right&&Visuals.Legacy?-sz:sz,0),new Vector2(0,sz),placement);
+            root.GlobalTransform=new Transform2D(new Vector2(sz,0),new Vector2(0,sz),placement);
         }else{
             var b=view!.Bounds;
             var center=b.Position+b.Size*.5f;
@@ -188,10 +198,10 @@ internal sealed class Guard {
         time+=dt;hit+=dt;rise+=dt;fall+=dt;drowsy+=dt;
         int hp=Hp;
         bool dead=hp<=0,low=!Camp && hp>0 && 100L*hp<(long)Preferences.Threshold*MaxHp;
-        if(dead || !root.IsVisibleInTree())CloseQuote();
+        if(dead!=(previous<=0) || !root.IsVisibleInTree())CloseQuote();
         if(hp<previous&&!Camp){blockAtHit=block;hit=0;}
         if(dead && previous>0){
-            downAtChange=Visuals.Legacy||Camp?down:Math.Max(down,PaintedRig.BraceFrame*block);
+            downAtChange=Camp?down:Math.Max(down,PaintedRig.BraceFrame*block);
             fall=0;
             rise=5;
         }
@@ -205,8 +215,8 @@ internal sealed class Guard {
         nod=Approach(nod,nodTarget,19,dt);
         block=hit<.11f?Mix(blockAtHit,1,Phase(hit,0,.11f)):1-Phase(hit,.20f,.57f);
         // Easing and contact holds are authored on the rig timeline.
-        float fallAmount=Visuals.Legacy?Phase(fall,.06f,.84f):Math.Clamp(fall/FallDuration,0,1);
-        float riseAmount=Visuals.Legacy?Phase(rise,.14f,1.18f):Math.Clamp(rise/RiseDuration,0,1);
+        float fallAmount=Math.Clamp(fall/FallDuration,0,1);
+        float riseAmount=Math.Clamp(rise/RiseDuration,0,1);
         down=dead?Mix(downAtChange,1,fallAmount):Mix(downAtChange,0,riseAmount);
         slump=Approach(slump,low?1:0,14,dt);
         Locate();

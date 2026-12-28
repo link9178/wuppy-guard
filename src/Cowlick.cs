@@ -5,103 +5,122 @@ namespace WuppyGuard;
 
 internal sealed class Cowlick {
     const float HoldTime=.23f;
-    Sprite2D hair=null!;
-    Sprite2D blush=null!;
+    Sprite2D hair=null!,blush=null!;
     Sprite2D[] hearts=null!;
-    bool available,held;
-    float hold,pull,peak,returnTime,releasePull,slide,releaseSlide,expression;
-    float dragZoom;
+    readonly Line2D[] strand=new Line2D[3];
+    readonly Vector2[] points=new Vector2[21];
+    Vector2 anchor,pointer,drag,release,hitSize;
+    float hold,peak,elapsed,expression,hitHeight;
+    bool held,available;
     int reaction;
-    Vector2 origin,pointer;
-    Vector2 touchSize,idleScale;
-    Vector2 heartsOffset;
-    float touchHeight,hairLength;
-    internal float Extension=>Max(0,pull);
+    internal bool Blushing=>held || expression>.02f;
 
-    public void Attach(Sprite2D hair,Sprite2D blush,Sprite2D[] hearts,Vector2 touchSize,float touchHeight,float hairLength,Vector2? heartsOffset=null){
-        this.hair=hair;
-        this.blush=blush;
-        this.hearts=hearts;
-        this.touchSize=touchSize;
-        this.touchHeight=touchHeight;
-        this.hairLength=hairLength;
-        this.heartsOffset=heartsOffset??new(0,-30);
-        idleScale=hair.Scale;
+    public void Attach(Sprite2D tip,Sprite2D cheeks,Sprite2D[] effects,Vector2 size,float height){
+        hair=tip;
+        blush=cheeks;
+        hearts=effects;
+        hitSize=size+new Vector2(7,6);
+        hitHeight=height;
+        var parent=hair.GetParent();
+        var widths=new[]{8f,5.5f,2f};
+        var colors=new[]{"#493242","#cfb1ac","#ffe3cf"};
+        for(int i=0;i<strand.Length;i++){
+            var line=new Line2D{Name="HairStrand"+i,Width=widths[i],DefaultColor=new Color(colors[i]),
+                Antialiased=true,Visible=false,BeginCapMode=Line2D.LineCapMode.Round,EndCapMode=Line2D.LineCapMode.Round};
+            parent.AddChild(line);
+            parent.MoveChild(line,hair.GetIndex());
+            strand[i]=line;
+        }
     }
+
     public bool Input(InputEvent evt){
-        if(held && evt is InputEventMouseMotion motion){pointer=motion.Position;return false;}
+        if(held && evt is InputEventMouseMotion move){
+            pointer=move.Position;
+            return true;
+        }
         if(evt is not InputEventMouseButton {ButtonIndex:MouseButton.Left} mouse)return false;
         if(!mouse.Pressed && held){
             held=false;
-            releasePull=pull;
-            releaseSlide=slide;
-            returnTime=0;
+            release=drag;
+            elapsed=0;
             reaction=peak>=51?3:peak>=22?2:peak>=6?1:0;
             return true;
-        }else if(mouse.Pressed && available && hair.IsVisibleInTree()){
-            var parent=hair.GetParent<Node2D>().GetGlobalTransformWithCanvas();
-            Vector2 point=parent.AffineInverse()*mouse.Position-hair.Position;
-            // The small target covers only the two locks above the head.
-            if(new Vector2(point.X/touchSize.X,(point.Y+touchHeight)/touchSize.Y).LengthSquared()>1)return false;
-            dragZoom=parent.Y.Length();
-            if(dragZoom<=0)return false;
-            origin=pointer=mouse.Position;
-            held=true;
-            hold=peak=pull=slide=0;
-            reaction=0;
-            return true;
         }
-        return false;
+        if(!mouse.Pressed || !available || !hair.IsVisibleInTree())return false;
+        var transform=hair.GetParent<Node2D>().GetGlobalTransformWithCanvas();
+        var point=transform.AffineInverse()*mouse.Position-anchor;
+        var area=hitSize.Max(new Vector2(12,10)/transform.Scale.Abs());
+        if(((point+Vector2.Down*hitHeight)/area).LengthSquared()>1)return false;
+        held=true;
+        pointer=mouse.Position;
+        hold=peak=0;
+        reaction=0;
+        release=Vector2.Zero;
+        return true;
     }
 
     public void Cancel(){
         available=held=false;
-        hold=pull=peak=slide=releasePull=releaseSlide=0;
+        hold=peak=expression=0;
         reaction=0;
+        drag=release=Vector2.Zero;
     }
 
-    public float Pose(float dt,bool enabled,float rotation){
+    public void Pose(float dt,bool enabled,float rotation){
         if(!enabled)Cancel();
         available=enabled;
+        // The sprite starts each frame at the animated scalp anchor.
+        anchor=hair.Position;
         if(held){
             hold+=dt;
-            var motion=pointer-origin;
-            float target=hold>=HoldTime?Max(0,-motion.Y/dragZoom):0;
-            float smooth=1-Exp(-22*dt);
-            pull=Mathf.Lerp(pull,target,smooth);
-            // Only the tilt eases toward a limit. Length follows the full upward drag.
-            float sideways=motion.X/dragZoom;
-            slide=Mathf.Lerp(slide,sideways/(35+Abs(sideways))*pull/(hairLength+pull),smooth);
-            peak=Max(peak,pull);
+            var local=hair.GetParent<Node2D>().GetGlobalTransformWithCanvas().AffineInverse()*pointer-anchor;
+            var target=hold>=HoldTime?local.Normalized()*Max(0,local.Length()-hitHeight):Vector2.Zero;
+            drag=drag.Lerp(target,1-Exp(-35*dt));
+            peak=Max(peak,drag.Length());
         }else{
-            returnTime+=dt;
-            const float damping=23, frequency=33;
-            float spring=returnTime<.36f?Exp(-damping*returnTime)*
-                (Cos(frequency*returnTime)+damping/frequency*Sin(frequency*returnTime)):0;
-            pull=releasePull*spring;
-            slide=releaseSlide*spring;
+            elapsed+=dt;
+            const float damping=26,frequency=31;
+            float spring=elapsed<.36f?Exp(-damping*elapsed)*(Cos(frequency*elapsed)+damping/frequency*Sin(frequency*elapsed)):0;
+            // Tame the rebound near the face even after an extremely long pull.
+            drag=release*(spring>=0?spring:Max(spring,-9f/Max(1,release.Length())));
         }
-
-        bool shy=held&&hold>=HoldTime || reaction>0&&returnTime<.35f+.17f*reaction;
+        bool shy=held&&hold>=HoldTime || reaction>0&&elapsed<.35f+.17f*reaction;
         expression=Mathf.Lerp(expression,shy?1:0,1-Exp(-32*dt));
-        float extension=Max(0,pull);
-        float tension=extension/(hairLength+extension);
-        hair.Rotation=rotation*(1-tension)+.23f*slide;
-        // The origin of the hair artwork is at the scalp, so scaling leaves the root attached.
-        hair.Scale=idleScale*new Vector2(1-.29f*tension,Max(.68f,1+pull/hairLength));
+        DrawStrand(rotation);
         blush.Visible=expression>.02f;
         blush.SelfModulate=new Color(1,1,1,expression);
         for(int i=0;i<hearts.Length;i++){
-            float t=(returnTime-i*.065f)/.65f;
-            bool show=!held && i<reaction-1 && t>0 && t<1;
+            float t=(elapsed-i*.065f)/.65f;
             var heart=hearts[i];
-            heart.Visible=show;
-            if(!show)continue;
-            heart.Position=hair.Position+heartsOffset+new Vector2((i==0?43:-31)*(1+t*.24f),-72*t);
+            heart.Visible=!held && i<reaction-1 && t>0 && t<1;
+            if(!heart.Visible)continue;
+            heart.Position=anchor+new Vector2((i==0?43:-31)*(1+t*.24f),-30-72*t);
             heart.Rotation=(i==0?.32f:-.26f)*(1+t);
             heart.Scale=Vector2.One*(.28f+.25f*Sin(PI*t));
             heart.Modulate=new Color(1,1,1,Min(1,(1-t)*3));
         }
-        return expression;
+    }
+
+    void DrawStrand(float rotation){
+        float length=drag.Length();
+        hair.Position=anchor+drag;
+        hair.Rotation=rotation;
+        foreach(var line in strand)line.Visible=length>1;
+        if(length<=1)return;
+        var direction=drag/length;
+        var normal=new Vector2(-direction.Y,direction.X);
+        float curl=Min(length*.23f,24);
+        var a=anchor+Vector2.Up.Rotated(rotation)*curl;
+        var b=anchor+drag*.71f+normal*curl*.55f;
+        for(int i=0;i<points.Length;i++)
+            points[i]=anchor.BezierInterpolate(a,b,hair.Position,i/(points.Length-1f));
+        for(int i=0;i<strand.Length;i++){
+            var line=strand[i];
+            line.Modulate=hair.Modulate;
+            line.Points=points;
+            line.Width=(i==0?8f:i==1?5.5f:2f)*(1-.23f*length/(length+95));
+        }
+        hair.Rotation=Mathf.LerpAngle(rotation,Vector2.Up.AngleTo(hair.Position-b),Math.Min(1,length/18));
     }
 }
+

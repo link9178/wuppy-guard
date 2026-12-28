@@ -14,13 +14,10 @@ namespace WuppyGuard;
 internal static class Visuals {
     static readonly List<Guard> guards = new();
     internal static int Skin {get; private set;}
-    internal static bool Legacy {get; private set;}
 
     internal static void Install(Harmony h) {
         try {Skin = Preferences.NextSkin();}
         catch(Exception e){GD.PushWarning("[WuppyGuard] "+e.Message);}
-        try {Legacy=Preferences.NextAppearance()==1;}
-        catch(IOException e){GD.PushWarning("[WuppyGuard] "+e.Message);}
         try {Preferences.Load();} catch(IOException e){GD.PushWarning("[WuppyGuard] "+e.Message);}
         ((SceneTree)Engine.GetMainLoop()).ProcessFrame += RegisterOptions;
         var input=AccessTools.Method(typeof(NGame),"_Input");
@@ -41,7 +38,7 @@ internal static class Visuals {
                 h.Patch(target,prefix:new HarmonyMethod(typeof(Visuals),nameof(ShowRise)));
         } catch(Exception e){GD.PushWarning("[WuppyGuard] "+e.Message);}
         ((SceneTree)Engine.GetMainLoop()).ProcessFrame += Tick;
-        GD.Print("[WuppyGuard] ready, style=",Legacy?"legacy":"C"," outfit=",Skin==0?"sun":"moon");
+        GD.Print("[WuppyGuard] ready, style=C outfit=",Skin==0?"sun":"moon");
         void Hook(Type t, string method, string postfix) {
             try {
                 var target=AccessTools.Method(t,method);
@@ -122,13 +119,13 @@ internal static class Visuals {
         }catch(Exception e){GD.PushWarning("[WuppyGuard] icon "+e.Message);}
     }
     static void SetIcon(NRelic n){
-        n.Icon.Texture=Legacy?Art.Get(Skin).Icon:PaintedArt.Portrait(Skin,detail:false);
+        n.Icon.Texture=PaintedArt.Portrait(Skin,detail:false);
         n.Outline.Visible=false;
     }
     static bool DetailIcon(RelicModel __instance, ref Texture2D __result){
         if(__instance is not Badge)return true;
         try{
-            __result=Legacy?Art.Get(Skin).DetailIcon:PaintedArt.Portrait(Skin,detail:true);
+            __result=PaintedArt.Portrait(Skin,detail:true);
             return false;
         }catch(Exception e){
             GD.PushWarning("[WuppyGuard] detail icon "+e.Message);

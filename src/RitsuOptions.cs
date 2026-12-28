@@ -6,14 +6,10 @@ namespace WuppyGuard;
 internal static class RitsuOptions {
     public static void Register(){
         const string mod="WuppyGuard";
-        var appearance=new ModSettingsCallbackValueBinding<int>(mod,"appearance",SaveScope.Global,Preferences.NextAppearance,Preferences.SaveAppearance,()=>{});
         var skin=new ModSettingsCallbackValueBinding<int>(mod,"outfit",SaveScope.Global,Preferences.NextSkin,Preferences.SaveSkin,()=>{});
         var threshold=new ModSettingsCallbackValueBinding<int>(mod,"lowHp",SaveScope.Global,()=>Preferences.Threshold,Preferences.SetThreshold,()=>{});
         ModSettingsRegistry.Register(mod,page=>page.WithTitle(Literal("站在妈妈身后！【瓦皮替换mod】")).AddSection("companion",section=>{
             section.WithTitle(Literal("同伴设置"));
-            section.AddChoice("appearance",Literal("下次启动时的形象"),appearance,new[]{
-                new ModSettingsChoiceOption<int>(0,Literal("新版1.1.1")),
-                new ModSettingsChoiceOption<int>(1,Literal("旧版1.0.0"))});
             section.AddChoice("outfit",Literal("下次启动时的装扮"),skin,new[]{
                 new ModSettingsChoiceOption<int>(0,Literal("原始装扮")),
                 new ModSettingsChoiceOption<int>(1,Literal("晴夜闲游"))});
