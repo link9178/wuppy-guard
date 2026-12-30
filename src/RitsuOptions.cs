@@ -8,12 +8,15 @@ internal static class RitsuOptions {
         const string mod="WuppyGuard";
         var skin=new ModSettingsCallbackValueBinding<int>(mod,"outfit",SaveScope.Global,Preferences.NextSkin,Preferences.SaveSkin,()=>{});
         var threshold=new ModSettingsCallbackValueBinding<int>(mod,"lowHp",SaveScope.Global,()=>Preferences.Threshold,Preferences.SetThreshold,()=>{});
+        var eventArt=new ModSettingsCallbackValueBinding<bool>(mod,"eventArt",SaveScope.Global,()=>Preferences.EventArt,Preferences.SetEventArt,()=>{});
         ModSettingsRegistry.Register(mod,page=>page.WithTitle(Literal("站在妈妈身后！【瓦皮替换mod】")).AddSection("companion",section=>{
             section.WithTitle(Literal("同伴设置"));
             section.AddChoice("outfit",Literal("下次启动时的装扮"),skin,new[]{
                 new ModSettingsChoiceOption<int>(0,Literal("原始装扮")),
                 new ModSettingsChoiceOption<int>(1,Literal("晴夜闲游"))});
             section.AddIntSlider("lowHp",Literal("低血量动画阈值"),threshold,1,100,1,v=>v+"%",Literal("生命值低于该比例时触发。默认 20%。"));
+            section.AddToggle("eventArt",Literal("事件配图替换"),eventArt,
+                Literal("默认开启。下次进入「落难瓦皮」时，按装扮、玩家角色和选项显示德蕾琪娜的配图与动画。关闭后使用原版事件图，不影响奖励和同伴互动。"));
         }));
     }
 }

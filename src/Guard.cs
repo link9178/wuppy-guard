@@ -76,13 +76,24 @@ internal sealed class Guard {
         if(container==null)return;
         string line=Hp<=0?"zzz......":Camp?CampLines[Random.Shared.Next(CampLines.Length)]:"站在妈妈身后!";
         string color=Visuals.Skin==0?"#8DCBFF":"#D8A075";
-        var origin=root.ToGlobal(new Vector2(Camp?(Hp<=0?-42:20):22,Hp<=0?-166:Camp?-244:-326));
+        var origin=Camp
+            ?root.ToGlobal(new Vector2((rightSeat?-1:1)*(Hp<=0?-42:47),Hp<=0?-166:-244))+Vector2.Up*48
+            :root.ToGlobal(new Vector2(22,Hp<=0?-166:-326));
         quote=NSpeechBubbleVfx.Create($"[color={color}]{line}[/color]",rightSeat?DialogueSide.Right:DialogueSide.Left,origin,2.7,VfxColor.DarkGray);
         if(quote==null)return;
         quote.Name="WuppyGuardQuote";
         quote.MouseFilter=Control.MouseFilterEnum.Ignore;
         if(Camp)quote.ZIndex=8;
         container.AddChild(quote);
+        if(Camp){
+            // Fit between the rest options and the hair, keeping the original text size.
+            const float fit=.76f;
+            quote.Scale=Vector2.One*fit;
+            if(quote.GetNodeOrNull<Control>("%Text") is {} label){
+                label.PivotOffset=label.Size*.5f;
+                label.Scale=Vector2.One/fit;
+            }
+        }
     }
     void CloseQuote(){
         quotePress=null;

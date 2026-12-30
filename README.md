@@ -1,39 +1,51 @@
 # 站在妈妈身后！【瓦皮替换mod】
 
-在「落难瓦皮」事件里救下瓦皮，德蕾琪娜就会举着四叶盾陪你爬塔。战斗时点点她，她会告诉你「站在妈妈身后!」。如果她倒下了，到了火堆记得选瓦皮的「回复」，等她撑着木桩坐稳了，再跟她聊两句吧。
+在「落难瓦皮」里，深海中向你伸手的变成了德蕾琪娜。选「立即救助」，她会马上握住你的手。选「谨慎行事」，你会稍作停顿，再把手伸过去。如果选择「无视」，等药水奖励界面关闭，你会看见她慢慢闭上眼睛。
 
-战斗和火堆里都能长按她头顶的呆毛。至于松手后会发生什么……可以试着拉远一点。
+救下她后，德蕾琪娜会举着四叶盾陪你爬塔。在战斗或火堆旁点点她，或者长按头顶的呆毛，轻轻拉一下再松手。
 
-[Steam 创意工坊](https://steamcommunity.com/sharedfiles/filedetails/?id=3863480819) · [下载 1.1.4 安装包](https://github.com/link9178/wuppy-guard/releases/download/v1.1.4/WuppyGuard-1.1.4.zip) · [使用说明](使用说明.txt)
+[Steam 创意工坊](https://steamcommunity.com/sharedfiles/filedetails/?id=3863480819) · [下载 1.1.5 安装包](https://github.com/link9178/wuppy-guard/releases/download/v1.1.5/WuppyGuard-1.1.5.zip) · [使用说明](使用说明.txt)
 
-## 1.1.4 · 火堆旁聊两句
+## 1.1.5 · 深海里伸出的手
 
-• 在火堆旁点点德蕾琪娜，她会随机说「嗯？」「怎么了？」或「好好休息吧！」。
-• 战斗中或火堆旁，趴下的她只会回一句「zzz......」。
-• 长按呆毛后可以往任意方向拉。拉长时发梢会跟着转向，发丝顺着弧线延伸。她会睁着眼睛脸红，松手后呆毛会弹回去。
-• 移除了 1.0.0 的旧形象和切换选项。老存档自动使用新版，两套装扮和低血量设置都保留。
+- 新增「落难瓦皮」事件配图和分支动画，支持破晓残昼、晴夜闲游两套装扮。
+- 救援时会伸出当前角色的手。储君由仆从代劳，原版角色换肤沿用对应角色的手。识别为观者时使用观者的手，其他新增角色使用通用手。
+- 在 RitsuLib 新增「事件配图替换」开关，默认开启。更改从下次进入该事件生效，关闭后使用原版事件图，不影响同伴互动、事件选项或奖励。
+- 火堆对话框上移，保留原有字号。呆毛的连接线变细，越拉越紧，松开后会弹回头顶，再左右轻晃几下。
 
-这次在 Windows 版 0.115.0 单人模式下，用静默猎手实测了两套装扮。
+## 落难瓦皮 · 实机截图
 
-## 实机演示
-
-两段录像分别记录了战斗、倒地、火堆回复和互动。点击装扮名称查看 720p、60 帧的无声录像。
-
-| [破晓残昼](https://github.com/link9178/wuppy-guard/releases/download/v1.1.4/WuppyGuard-1.1.4-sun.mp4) | [晴夜闲游](https://github.com/link9178/wuppy-guard/releases/download/v1.1.4/WuppyGuard-1.1.4-moon.mp4) |
+| 破晓残昼 · 求援 | 破晓残昼 · 静默猎手 |
 | --- | --- |
-| ![火堆对话](preview/08-camp-sun.png) | ![火堆对话](preview/09-camp-moon.png) |
-| ![战斗里拉呆毛](preview/10-hair-sun.png) | ![火堆旁拉呆毛](preview/11-hair-moon.png) |
-| ![战斗中倒地](preview/12-sleep-sun.png) | ![趴在火堆旁](preview/13-sleep-moon.png) |
-| ![松开呆毛](preview/14-heart-sun.png) | ![横向拉动](preview/15-side-moon.png) |
-| ![原皮饼干遗物](preview/04-relic.png) | ![晴夜闲游饼干遗物](preview/05-relic-moon.png) |
+| ![德蕾琪娜从深海中伸出手](preview/16-distress.png) | ![静默猎手握住她的手](preview/17-silent.png) |
+| **晴夜闲游 · 储君的仆从** | **晴夜闲游 · 观者** |
+| ![储君的仆从从左侧伸出手臂](preview/18-regent.png) | ![观者伸手救援](preview/19-watcher.png) |
+
+<details>
+<summary>查看「无视」分支的结局</summary>
+
+| 半睁 | 闭眼 |
+| --- | --- |
+| ![德蕾琪娜垂下眼帘](preview/20-leaving.png) | ![德蕾琪娜闭上眼睛](preview/21-asleep.png) |
+
+</details>
 
 ## 安装和设置
 
-请同时启用 [RitsuLib](https://steamcommunity.com/sharedfiles/filedetails/?id=3747602295) 0.6.27 或更新版本。在 Steam 订阅本模组，或将安装包里的 WuppyGuard 文件夹放进游戏目录的 mods 下。两种方式选一种即可。
+启用 [RitsuLib](https://steamcommunity.com/sharedfiles/filedetails/?id=3747602295) 0.6.27 或更新版本。在 Steam 订阅本模组，或将安装包里的 WuppyGuard 文件夹放进游戏目录的 mods 下。两种方式选一种即可。
 
-在 RitsuLib 的模组设置中找到「站在妈妈身后！【瓦皮替换mod】」，在「下次启动时的装扮」里选原始装扮（破晓残昼）或晴夜闲游。重启游戏后，角色、遗物栏和详情页的饼干头像会一起换。低血量动画默认在生命值低于 20% 时触发，可调范围为 1% 至 100%，调整后立即生效。
+打开 RitsuLib 的模组设置，找到「站在妈妈身后！【瓦皮替换mod】」的「同伴设置」。
+
+
+「事件配图替换」默认开启。想保留原版瓦皮事件图时，把它关闭即可。下次进入「落难瓦皮」就会生效，当前事件不会中途切换。
+
+「下次启动时的装扮」可选原始装扮（破晓残昼）或晴夜闲游。重启游戏后，同伴、饼干头像和启用替换的事件配图会一起换装。
+
+「低血量动画阈值」默认为 20%，可调范围为 1% 至 100%，调整后立即生效。
 
 本模组只改变瓦皮的外观和互动，事件规则和数值照旧。角色来自《绝区零》，本作为非官方同人作品，美术由 AI 辅助制作。
+
+[查看 1.1.4 的同伴互动与实机录像](https://github.com/link9178/wuppy-guard/releases/tag/v1.1.4)
 
 ## 从源码编译
 

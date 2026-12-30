@@ -5,7 +5,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <GameData Condition="'$(GameData)' == ''">D:\SteamLibrary\steamapps\common\Slay the Spire 2\data_sts2_windows_x86_64</GameData>
     <RitsuLibDir Condition="'$(RitsuLibDir)' == ''">$(MSBuildThisFileDirectory)../依赖/RitsuLib</RitsuLibDir>
-    <Version>1.1.4</Version>
+    <Version>1.1.5</Version>
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="STS2-RitsuLib.Settings" HintPath="$(RitsuLibDir)/shared/STS2-RitsuLib.Settings.dll" Private="false" />
@@ -16,7 +16,11 @@
     <EmbeddedResource Include="ArtAssets/c-sun-rest.png;ArtAssets/c-sun-icon.png;ArtAssets/c-moon-icon.png" />
     <EmbeddedResource Include="ArtAssets/c-*-motion-*.webp" />
     <EmbeddedResource Include="ArtAssets/motion-hair.json" />
+    <EmbeddedResource Include="ArtAssets/Event/sun/*.png">
+      <LogicalName>Event/sun/%(Filename)%(Extension)</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="ArtAssets/Event/moon/*.png">
+      <LogicalName>Event/moon/%(Filename)%(Extension)</LogicalName>
+    </EmbeddedResource>
   </ItemGroup>
 </Project>
-
-

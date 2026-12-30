@@ -27,6 +27,7 @@ internal static class Visuals {
         if(AccessTools.Method(typeof(NCreature),"WuppyTweenHelper")!=null)
             Hook(typeof(NCreature),"WuppyTweenHelper",nameof(Footing));
         Hook(typeof(NRestSiteCharacter), "_Ready", nameof(Camp));
+        RescueEvent.Install(h);
         Hook(typeof(NRelic), "Reload", nameof(Relic));
         try {
             var iconGetter=AccessTools.PropertyGetter(typeof(RelicModel),nameof(RelicModel.BigIcon));
