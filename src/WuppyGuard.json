@@ -2,8 +2,8 @@
   "id": "WuppyGuard",
   "name": "站在妈妈身后！【瓦皮替换mod】",
   "author": "WuppyGuard",
-  "description": "救下瓦皮后由德蕾琪娜举盾陪伴。可在 RitsuLib 切换事件配图、选择装扮、调整低血量阈值。",
-  "version": "1.1.5",
+  "description": "救下瓦皮后，德蕾琪娜会举盾陪你爬塔。猫猫与四叶盾原画：咲霜凌Sharlya（B站 UID 523950009）。可在 RitsuLib 切换事件配图、选择装扮、调整低血量阈值。",
+  "version": "1.2.0",
   "min_game_version": "0.113.0",
   "has_dll": true,
   "has_pck": false,
@@ -12,5 +12,3 @@
     { "id": "STS2-RitsuLib", "min_version": "0.6.27" }
   ]
 }
-
-

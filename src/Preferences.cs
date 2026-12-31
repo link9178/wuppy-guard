@@ -16,8 +16,9 @@ internal static class Preferences {
     }
     public static int Threshold { get;private set; }=20;
     public static bool EventArt { get;private set; }=true;
-    public static int NextSkin()=>Read("wuppy-guard.txt")=="moon"?1:0;
-    public static void SaveSkin(int skin)=>Write("wuppy-guard.txt",skin==1?"moon":"sun");
+    public static int NextSkin()=>Read("wuppy-guard.txt") switch {"moon"=>1,"cat-sun"=>2,"cat-moon"=>3,_=>0};
+    public static string SkinId(int skin)=>skin switch {1=>"moon",2=>"cat-sun",3=>"cat-moon",_=>"sun"};
+    public static void SaveSkin(int skin)=>Write("wuppy-guard.txt",SkinId(skin));
     public static void Load(){
         EventArt=Read("wuppy-event-art.txt")!="off";
         if(int.TryParse(Read("wuppy-low.txt"),out int value))Threshold=Math.Clamp(value,1,100);

@@ -76,7 +76,7 @@ internal sealed class RescueEvent
 
     private static ImageTexture Read(string file)
     {
-        string outfit = Visuals.Skin == 1 ? "moon" : "sun";
+        string outfit = Visuals.Skin is 1 or 3 ? "moon" : "sun";
         string path = $"Event/{outfit}/{file}.png";
         using var stream = typeof(RescueEvent).Assembly.GetManifestResourceStream(path)
             ?? throw new FileNotFoundException(path);

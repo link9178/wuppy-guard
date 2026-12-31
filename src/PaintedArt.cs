@@ -4,19 +4,20 @@ namespace WuppyGuard;
 
 internal sealed class PaintedArt {
     static readonly PaintedArt?[] Sets=new PaintedArt[2];
-    static readonly (ImageTexture Icon,ImageTexture Detail)?[] Portraits=new (ImageTexture,ImageTexture)?[2];
+    static readonly (ImageTexture Icon,ImageTexture Detail)?[] Portraits=new (ImageTexture,ImageTexture)?[4];
     static HairLayer? sharedTuft;
     const float TuftHeight=13;
 
     public static PaintedArt Get(int skin)=>Sets[skin]??=new(skin);
 
     public static Texture2D Portrait(int skin,bool detail){
+        if(skin>=2)skin=2;
         var icons=Portraits[skin]??=ReadPortrait(skin);
         return detail?icons.Detail:icons.Icon;
     }
 
     static (ImageTexture Icon,ImageTexture Detail) ReadPortrait(int skin){
-        using var source=Load(skin==0?"c-sun-icon":"c-moon-icon");
+        using var source=Load(skin>=2?"cat-icon":skin==0?"c-sun-icon":"c-moon-icon");
         var bounds=VisibleBounds(source.GetData(),source.GetWidth(),source.GetHeight());
         using var figure=source.GetRegion(bounds);
         const int detailSize=328,iconSize=90;

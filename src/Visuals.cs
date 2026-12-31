@@ -39,7 +39,7 @@ internal static class Visuals {
                 h.Patch(target,prefix:new HarmonyMethod(typeof(Visuals),nameof(ShowRise)));
         } catch(Exception e){GD.PushWarning("[WuppyGuard] "+e.Message);}
         ((SceneTree)Engine.GetMainLoop()).ProcessFrame += Tick;
-        GD.Print("[WuppyGuard] ready, style=C outfit=",Skin==0?"sun":"moon");
+        GD.Print("[WuppyGuard] ready, style=C outfit=",Preferences.SkinId(Skin));
         void Hook(Type t, string method, string postfix) {
             try {
                 var target=AccessTools.Method(t,method);

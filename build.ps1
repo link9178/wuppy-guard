@@ -1,4 +1,4 @@
-param(
+﻿param(
     [Parameter(Mandatory)][string]$GameDir,
     [Parameter(Mandatory)][string]$RitsuLibDir,
     [string]$Dotnet = 'dotnet'
@@ -23,6 +23,7 @@ $zip=Join-Path $PSScriptRoot "dist\WuppyGuard-$v.zip"
 $stage=Join-Path $PSScriptRoot 'src\obj\package\WuppyGuard'
 New-Item -ItemType Directory -Path $stage -Force|Out-Null
 Copy-Item -LiteralPath (Join-Path $dest 'WuppyGuard.dll'),(Join-Path $dest 'WuppyGuard.json') -Destination $stage -Force
-if((Get-ChildItem -Force -LiteralPath $stage).Count -ne 2){throw 'Unexpected files in staging directory'}
+Copy-Item -LiteralPath (Join-Path $PSScriptRoot '使用说明.txt') -Destination $stage -Force
+if((Get-ChildItem -Force -LiteralPath $stage).Count -ne 3){throw 'Unexpected files in staging directory'}
 Compress-Archive -LiteralPath $stage -DestinationPath $zip -Force
 Get-FileHash $zip -Algorithm SHA256 | Format-List Hash,Path

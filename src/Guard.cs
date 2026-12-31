@@ -58,6 +58,7 @@ internal sealed class Guard {
     bool HitsCompanion(Vector2 screenPoint){
         var p=root.GetGlobalTransformWithCanvas().AffineInverse()*screenPoint;
         if(rightSeat)p.X+=26;
+        if(art is CatRig)return InOval(p,new(-10,down>.55f?-60:-84),new(118,down>.55f?59:88));
         if(down>.55f){
             return Camp
                 ?InOval(p,new(-85,-51),new(66,53)) || InOval(p,new(0,-26),new(84,30))
@@ -71,11 +72,12 @@ internal sealed class Guard {
     static readonly string[] CampLines=["嗯？","怎么了？","好好休息吧！"];
 
     void Speak(){
+        if(art is CatRig cat && Hp>0)cat.Play();
         if(GodotObject.IsInstanceValid(quote))return;
         Node? container=Camp?NRestSiteRoom.Instance:NCombatRoom.Instance?.CombatVfxContainer;
         if(container==null)return;
         string line=Hp<=0?"zzz......":Camp?CampLines[Random.Shared.Next(CampLines.Length)]:"站在妈妈身后!";
-        string color=Visuals.Skin==0?"#8DCBFF":"#D8A075";
+        string color=Visuals.Skin is 0 or 2?"#8DCBFF":"#D8A075";
         var origin=Camp
             ?root.ToGlobal(new Vector2((rightSeat?-1:1)*(Hp<=0?-42:47),Hp<=0?-166:-244))+Vector2.Up*48
             :root.ToGlobal(new Vector2(22,Hp<=0?-166:-326));
@@ -135,7 +137,7 @@ internal sealed class Guard {
         down=downAtChange=previous<=0?1:0;
         try {
 
-            art=new PaintedRig(root,PaintedArt.Get(Visuals.Skin),Art.Effects,Camp);
+            art=Visuals.Skin>=2?new CatRig(root,Camp,Visuals.Skin):new PaintedRig(root,PaintedArt.Get(Visuals.Skin),Art.Effects,Camp);
             if(Camp){
                 root.ZIndex=2;
                 seat!.AddChild(root);
@@ -232,9 +234,6 @@ internal sealed class Guard {
         slump=Approach(slump,low?1:0,14,dt);
         Locate();
         string s=dead?(fall<FallDuration?"fall":"down"):rise<RiseDuration?"rise":Camp?"sit":hit<.55f?"hit":low?"low":drowsy<2.45f?"idle":"guard";
-#if DEBUG
-        if(s!=state)GD.Print("[GUARD] ",s," hp=",hp," max=",MaxHp," camp=",Camp," scale=",root.GlobalScale," pos=",root.GlobalPosition," t=",time);
-#endif
         if(s!=state){
             root.SetMeta("pose",s);
             state=s;
@@ -242,4 +241,3 @@ internal sealed class Guard {
         art.Draw(dt,time,hit,fall,rise,drowsy,down,block,nod,slump,dead,root.IsVisibleInTree(),rightSeat);
     }
 }
-

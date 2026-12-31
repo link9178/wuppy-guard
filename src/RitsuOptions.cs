@@ -13,10 +13,13 @@ internal static class RitsuOptions {
             section.WithTitle(Literal("同伴设置"));
             section.AddChoice("outfit",Literal("下次启动时的装扮"),skin,new[]{
                 new ModSettingsChoiceOption<int>(0,Literal("原始装扮")),
-                new ModSettingsChoiceOption<int>(1,Literal("晴夜闲游"))});
+                new ModSettingsChoiceOption<int>(1,Literal("晴夜闲游")),
+                new ModSettingsChoiceOption<int>(2,Literal("猫猫 · 金领")),
+                new ModSettingsChoiceOption<int>(3,Literal("猫猫 · 戴帽"))},
+                Literal("猫猫与四叶盾原画：咲霜凌Sharlya（B站 UID 523950009）。两套猫猫共用趴趴头像，点击可播放原动图。"));
             section.AddIntSlider("lowHp",Literal("低血量动画阈值"),threshold,1,100,1,v=>v+"%",Literal("生命值低于该比例时触发。默认 20%。"));
             section.AddToggle("eventArt",Literal("事件配图替换"),eventArt,
-                Literal("默认开启。下次进入「落难瓦皮」时，按装扮、玩家角色和选项显示德蕾琪娜的配图与动画。关闭后使用原版事件图，不影响奖励和同伴互动。"));
+                Literal("默认开启。下次进入「落难瓦皮」时，按装扮、玩家角色和选项显示德蕾琪娜的配图与动画。金领和戴帽猫猫分别沿用原装和晴夜闲游的事件图。关闭后使用原版事件图，不影响奖励和同伴互动。"));
         }));
     }
 }
