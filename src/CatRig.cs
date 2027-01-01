@@ -9,6 +9,7 @@ internal sealed class CatRig : CompanionRig {
     readonly Sprite2D sprite;
     readonly string skin;
     readonly bool camp;
+    readonly CatTuft tuft;
     float play=9;
     string current="";
     const int W=416,H=276;
@@ -18,6 +19,7 @@ internal sealed class CatRig : CompanionRig {
         sprite=new Sprite2D{Name=outfit==2?"GoldCat":"BonnetCat",Centered=false,RegionEnabled=true,
             RegionFilterClipEnabled=true,TextureFilter=CanvasItem.TextureFilterEnum.LinearWithMipmaps};
         parent.AddChild(sprite);
+        tuft=new CatTuft(parent,sprite,skin,()=>Load("play"));
         // Stage the damage and recovery tracks before a hit can trigger them.
         Load(camp?"camp":"fall");
         if(!camp)Load("hit");
@@ -36,8 +38,9 @@ internal sealed class CatRig : CompanionRig {
         return cache[file]=ImageTexture.CreateFromImage(img);
     }
     public void Play()=>play=0;
-    public bool Input(InputEvent evt)=>false;
-    public void CancelCowlick()=>play=9;
+    public bool OverTuft(Vector2 point)=>tuft.Contains(point);
+    public bool Input(InputEvent evt)=>tuft.Input(evt);
+    public void CancelCowlick(){tuft.Cancel();play=9;}
     public void Draw(float dt,float time,float hit,float fall,float rise,float drowsy,float groundProgress,
         float block,float nod,float slump,bool dead,bool visible,bool rightSeat){
         play+=dt;
@@ -49,13 +52,13 @@ internal sealed class CatRig : CompanionRig {
             frame=Mathf.RoundToInt(Math.Clamp(groundProgress,0,1)*(camp?125:67));
         }else if(!camp&&hit<.6f){
             name="hit";frame=Math.Clamp((int)(hit*35),0,20);
-        }else if(play<count*.12f){
+        }else if(!tuft.Active && play<count*.12f){
             name="play";frame=(int)(play/.12f);
         }else if(camp){
             name="rest";frame=(int)(time*24)%72;
         }else if(slump>.48f){
             name="low";frame=(int)(time*24)%48;
-        }else if(drowsy<2.45f){
+        }else if(!tuft.Active && drowsy<2.45f){
             name="play";frame=(int)(drowsy/.12f)%count;
         }else{
             name="idle";frame=(int)(time*24)%84;
@@ -67,5 +70,6 @@ internal sealed class CatRig : CompanionRig {
         }
         sprite.Position=new Vector2(-214-(rightSeat?26:0),-253);
         sprite.RegionRect=new Rect2(frame%9*W,frame/9*H,W,H);
+        tuft.Pose(name,frame,dt,visible && !dead && groundProgress<=0 && name!="hit");
     }
 }

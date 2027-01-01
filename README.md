@@ -2,11 +2,19 @@
 
 在「落难瓦皮」里拉她一把，这次跟你上塔的，可能是一只举着四叶盾的德蕾琪娜猫猫。
 
-[Steam 创意工坊](https://steamcommunity.com/sharedfiles/filedetails/?id=3863480819) · [下载 1.2.0 安装包](https://github.com/link9178/wuppy-guard/releases/download/v1.2.0/WuppyGuard-1.2.0.zip) · [使用说明](使用说明.txt)
+[Steam 创意工坊](https://steamcommunity.com/sharedfiles/filedetails/?id=3863480819) · [下载 1.2.1 安装包](https://github.com/link9178/wuppy-guard/releases/download/v1.2.1/WuppyGuard-1.2.1.zip) · [使用说明](使用说明.txt)
 
-## 1.2.0 · 猫猫也会举盾！
+## 1.2.1 · 猫猫的呆毛也能拉啦！
 
 特别感谢德蕾琪娜猫猫原作者 [咲霜凌Sharlya](https://space.bilibili.com/523950009)（B站 UID 523950009）授权使用猫猫、趴趴头像和四叶盾原画！ [四叶盾原帖](https://www.bilibili.com/opus/1264926275958472727)
+
+- 金领和戴帽两套猫猫都能拉呆毛了。在战斗或火堆旁，按住两耳之间的白色呆毛约四分之一秒，再往任意方向拖。
+- 轻拉时发梢跟手，拉远后阻力逐渐增大，连接线也会变细。松手后呆毛弹回头顶，左右轻晃三次再停下。
+- 轻点猫猫仍会播放原作者画的动图并触发对白。猫猫拉呆毛不会冒爱心，人形装扮保留原有互动。
+
+本次用铁甲战士在 Windows 单人模式下实测了两套猫猫的战斗和火堆互动。游戏版本 0.115.0，RitsuLib 0.6.28。
+
+## 1.2.0 · 猫猫也会举盾！
 
 - 新增「猫猫 · 金领」和「猫猫 · 戴帽」。加上原始装扮和晴夜闲游，现在一共有四套装扮。
 - 战斗中，猫猫会举盾、挨打、在低血量时发抖，倒下后可以在火堆用瓦皮的「回复」让她重新站起来。战斗或火堆旁点点她，还能看到原作者画的动图。
@@ -21,6 +29,8 @@
 在 Steam 订阅本模组，或将安装包里的 WuppyGuard 文件夹放进游戏目录的 mods 下。两种方式选一种即可。
 
 ## 格挡模组兼容性
+
+以下格挡兼容性记录来自此前的单人测试。1.2.1 未改动承伤规则。
 
 本模组只换外观和互动，沿用原版伤害结算。想先扣格挡、再让猫猫承担剩余伤害，可单独订阅[「让格挡拯救瓦皮」](https://steamcommunity.com/sharedfiles/filedetails/?id=3858871120)。请勿同时启用两款修改瓦皮承伤顺序的模组。
 
@@ -62,7 +72,7 @@
 
 ## 从源码编译
 
-公开仓库不单独分发授权猫猫图集。普通玩家请直接下载上方的完整安装包。编译完整版本需要在 src/CatArt 下准备已获授权的 cat-icon.png 以及金领和戴帽各 7 张动作图集，文件名见项目文件。请使用 .NET 9 SDK，并把路径替换成自己的游戏和 RitsuLib 安装目录。
+公开仓库不单独分发授权猫猫图集。普通玩家请直接下载上方的完整安装包。编译完整版本需要在 src/CatArt 下准备已获授权的 cat-icon.png、发根坐标文件 tuft-track.json，以及金领和戴帽各 7 张动作图集，文件名见项目文件。请使用 .NET 9 SDK，并把路径替换成自己的游戏和 RitsuLib 安装目录。
 
 ~~~powershell
 ./build.ps1 -GameDir 'C:/Games/Slay the Spire 2' -RitsuLibDir 'C:/Mods/STS2-RitsuLib'

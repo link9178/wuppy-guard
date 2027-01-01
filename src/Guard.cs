@@ -31,6 +31,7 @@ internal sealed class Guard {
     public bool Matches(NCreatureVisuals target)=>view==target;
     public bool Input(InputEvent evt){
         if(!Alive || !root.IsVisibleInTree() || HasOverlay)return false;
+        if(art is CatRig && evt is InputEventMouseButton {Pressed:true} && !CanSpeak)return false;
         if(art.Input(evt)){quotePress=null;return true;}
         if(evt is not InputEventMouseButton {ButtonIndex:MouseButton.Left} mouse)return false;
         if(mouse.Pressed){
@@ -58,7 +59,7 @@ internal sealed class Guard {
     bool HitsCompanion(Vector2 screenPoint){
         var p=root.GetGlobalTransformWithCanvas().AffineInverse()*screenPoint;
         if(rightSeat)p.X+=26;
-        if(art is CatRig)return InOval(p,new(-10,down>.55f?-60:-84),new(118,down>.55f?59:88));
+        if(art is CatRig cat)return cat.OverTuft(screenPoint) || InOval(p,new(-10,down>.55f?-60:-84),new(118,down>.55f?59:88));
         if(down>.55f){
             return Camp
                 ?InOval(p,new(-85,-51),new(66,53)) || InOval(p,new(0,-26),new(84,30))
