@@ -15,6 +15,7 @@ internal sealed class CatTuft {
     const float Hold=.23f, Period=.25f;
     readonly Node2D parent;
     readonly Sprite2D body;
+    readonly CanvasLayer overlay;
     readonly Polygon2D tip;
     readonly Line2D strand;
     readonly ShaderMaterial ink;
@@ -73,7 +74,10 @@ internal sealed class CatTuft {
         ink=new ShaderMaterial{Shader=inkShader};
         strand=new Line2D{Name="CatStrand",Width=8,Material=ink,Visible=false,
             TextureMode=Line2D.LineTextureMode.Stretch,DefaultColor=new Color(hat?"#513828":"#211f38")};
-        root.AddChild(strand);
+        // Only the moving tuft crosses the card hand and camp controls.
+        overlay=new CanvasLayer{Name="CatTuftLayer",Layer=80,Visible=false};
+        root.AddChild(overlay);
+        overlay.AddChild(strand);
         // Silhouette cut along the ink on play frame zero, in atlas pixels.
         Vector2[] uv=hat?
             [new(195,87),new(184,86),new(180,83),new(170,79),new(166,76),
@@ -86,7 +90,7 @@ internal sealed class CatTuft {
         var pivot=hat?new Vector2(196,86):new Vector2(213,136);
         tip=new Polygon2D{Name="CatTuft",Polygon=uv.Select(p=>p-pivot).ToArray(),UV=uv,
             TextureFilter=CanvasItem.TextureFilterEnum.LinearWithMipmaps,Antialiased=true,Visible=false};
-        root.AddChild(tip);
+        overlay.AddChild(tip);
     }
 
     public bool Contains(Vector2 screen){
@@ -126,20 +130,21 @@ internal sealed class CatTuft {
     }
     void Hide(){
         if(!tip.Visible)return;
-        tip.Visible=strand.Visible=false;
+        overlay.Visible=tip.Visible=strand.Visible=false;
         body.Material=null;
     }
     void Spring(float dt){
-        var delta=parent.GetGlobalTransformWithCanvas().AffineInverse().BasisXform(pointer-pressed);
-        var length=delta.Length();
-        if(!dragged && length<5)return;
+        var transform=parent.GetGlobalTransformWithCanvas();
+        if(!dragged && transform.AffineInverse().BasisXform(pointer-pressed).LengthSquared()<25)return;
         dragged=true;
         envelope=0;
         released=Vector2.Zero;
-        // Same linear range and progressively greater resistance as the human rig.
-        float reach=length>55?55+55*Log(length/55):length;
-        var target=delta.Normalized()*reach;
-        const float damping=32,frequency=28;
+
+        // Aim the centre of the two lobes at the cursor relative to the current
+        // animated joint. Spring lag is transient even at full viewport reach.
+        var aim=transform.AffineInverse()*pointer-anchor;
+        var target=aim-aim.Normalized()*Min(10,aim.Length());
+        const float damping=48,frequency=20;
         var offset=drag-target;
         float decay=Exp(-damping*dt),c=Cos(frequency*dt),s=Sin(frequency*dt)/frequency;
         var rate=velocity+offset*damping;
@@ -151,7 +156,8 @@ internal sealed class CatTuft {
         if(released==Vector2.Zero)return;
         age+=dt;
         float strength=Min(1,released.Length()/100);
-        float snap=.145f-.04f*strength;
+        float span=parent.GetGlobalTransformWithCanvas().BasisXform(released).Length();
+        float snap=.145f-.04f*strength+.095f*Min(1,span/1000);
         if(age<snap){
             float t=age/snap;
             drag=released*((1-t)*(1-t)*(1+2*t));
@@ -186,9 +192,10 @@ internal sealed class CatTuft {
         tip.Rotation=angle+turn;
         float lift=Min(1,Max(length/8,Max(envelope,Abs(turn))*4));
         if(lift<.01f){Hide();return;}
+        overlay.Transform=parent.GetGlobalTransformWithCanvas();
         if(!tip.Visible){
             tip.Texture??=source();
-            tip.Visible=true;
+            overlay.Visible=tip.Visible=true;
             body.Material=scalp;
         }
         scalp.SetShaderParameter("joint",body.RegionRect.Position+p);

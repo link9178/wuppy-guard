@@ -5,7 +5,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <GameData Condition="'$(GameData)' == ''">D:\SteamLibrary\steamapps\common\Slay the Spire 2\data_sts2_windows_x86_64</GameData>
     <RitsuLibDir Condition="'$(RitsuLibDir)' == ''">$(MSBuildThisFileDirectory)../依赖/RitsuLib</RitsuLibDir>
-    <Version>1.2.1</Version>
+    <Version>1.2.2</Version>
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="STS2-RitsuLib.Settings" HintPath="$(RitsuLibDir)/shared/STS2-RitsuLib.Settings.dll" Private="false" />
